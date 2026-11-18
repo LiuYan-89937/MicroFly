@@ -1,0 +1,61 @@
+camera = "d430.json"
+vehicle_radius_m = 0.11213332009745514
+candidates = 2
+scoring = "detached_collision_risk_v1"
+
+[model]
+schema = "flyvis_continuous_retinal_local_v1"
+condition_scaling = "none"
+initialization = "official_optic_flow_checkpoint"
+height = 128
+width = 160
+depth_scale_m = 5.0
+norm_eps = 1e-06
+aperture_px = 3
+neutral_stimulus = 0.5
+initial_duration_s = 0.5
+strength_mode = "shared"
+readout_mode = "signed"
+readout_cells = "non_photoreceptor"
+readout_hidden_dim = 64
+visual_dim = 64
+head_hidden_dim = 128
+condition_hidden_dim = 96
+attention_heads = 4
+attention_ffn_dim = 128
+attention_dropout = 0.0
+horizon_s = 2.0
+motion_hidden_dim = 64
+local_attention_layers = 1
+goal_mode = "task_direction"
+sample_period_s = 0.06666666666666667
+integration_substeps = 8
+
+[dynamics]
+speed_limit_mps = 10.0
+horizontal_acceleration_limit_mps2 = 6.862033874455156
+vertical_acceleration_range_mps2 = [
+    -2.5,
+    2.5,
+]
+tilt_limit_deg = 35.0
+usable_thrust_fraction = 0.85
+gravity_mps2 = 9.8
+
+[trajectory]
+representation = "two_quintic_free_endpoint_fixed_time_reference_boundary_v3"
+fixed_duration_s = 2.0
+duration_range_s = [
+    1.0,
+    3.0,
+]
+initial_duration_s = 2.0
+
+[planning]
+reserve_m = 0.5
+history_s = 4.0
+bearings = 5
+trajectory_samples = 129
+
+[execution]
+time_fraction = 0.5

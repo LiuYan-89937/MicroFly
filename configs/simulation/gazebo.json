@@ -1,0 +1,36 @@
+{
+  "vehicle_sdf": "configs/simulation/vehicle.sdf",
+  "vehicle_asset": "assets/models/fastlab_micro_d430/vehicle.json",
+  "airframe": "configs/simulation/px4-airframe.sh",
+  "world_template": "assets/worlds/primitive.sdf",
+  "archive": "runtime/gazebo-minco",
+  "experiment": "runtime/gazebo-minco/configs/high_speed_navigation.toml",
+  "px4_binary": "runtime/px4-sitl-macos/bin/px4",
+  "px4_build": "third_party/PX4-Autopilot/build/px4_sitl_default",
+  "px4_models": "third_party/PX4-Autopilot/Tools/simulation/gz/models",
+  "truth_plugin": "runtime/gazebo-minco/lib/libmicrofly-ground-truth.dylib",
+  "gazebo": "runtime/px4-sitl-macos/bin/gz",
+  "macos": {
+    "ruby": "/opt/homebrew/opt/ruby/bin/ruby",
+    "gz_script": "/opt/homebrew/bin/gz",
+    "core_libraries": []
+  },
+  "python_site": "",
+  "limits_config": "configs/vehicle-limits.toml",
+  "startup_timeout_s": 225.0,
+  "sensor_timeout_s": 150.0,
+  "process_stop_timeout_s": 5.0,
+  "maximum_observation_gap_periods": 2.0,
+  "source_system": 250,
+  "heartbeat_period_s": 0.5,
+  "trajectory_samples": 61,
+  "odometry_tracking": {
+    "baseline_position_gain_xy": 0.95,
+    "baseline_velocity_gain_xy": 1.8,
+    "damping_ratio_xy": 1.0
+  },
+  "resource_paths": [
+    "assets/models",
+    "third_party/PX4-Autopilot/Tools/simulation/gz/models"
+  ]
+}

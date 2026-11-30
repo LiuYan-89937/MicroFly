@@ -1,0 +1,10 @@
+{
+  "source": "fast_drone_250.yaml",
+  "measurement_noise_from": "assets/models/fastlab_micro_d430/model.sdf, maximum axis stddev, VINS discrete IMU covariance input",
+  "values": {
+    "acc_n": 0.00686,
+    "gyr_n": 0.0008726646
+  },
+  "bias_random_walk": "retained from existing real-device configuration",
+  "note": "simulation-only; physical-device calibration remains unchanged"
+}

@@ -1,0 +1,20 @@
+{
+  "port": 51235,
+  "startup_timeout_s": 60,
+  "shutdown_timeout_s": 10,
+  "image_topics": [
+    "/camera/infra1/image_rect_raw",
+    "/camera/infra2/image_rect_raw"
+  ],
+  "imu_topic": "/mavros/imu/data",
+  "odometry_topic": "/run_subscribe_msckf/odomimu",
+  "vins_executable": "/opt/ov_ws/devel/lib/ov_msckf/run_subscribe_msckf",
+  "vins_config": "/runtime/estimator_config.yaml",
+  "odometry_velocity_frame": "body",
+  "estimator_files": [
+    "estimator_config.yaml",
+    "kalibr_imu_chain.yaml",
+    "kalibr_imucam_chain.yaml"
+  ],
+  "record_bridge_odometry": true
+}

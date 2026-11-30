@@ -1,0 +1,22 @@
+# 独立专家规划比较；相同场景、起终点和物理边界，不修改训练配置。
+base_preview = "configs/previews/dense_obstacles.toml"
+seed_offsets = [0, 1, 2]
+methods = ["minimum_snap", "tube_gcopter", "firi_gcopter", "clearance_firi_gcopter", "rrt_firi_gcopter"]
+
+[firi]
+# 来自 GCOPTER 官方 global_planning.cpp / firi.hpp。
+progress_m = 7.0
+range_m = 3.0
+iterations = 4
+epsilon = 1e-6
+overlap_tolerance_m = 0.01
+
+[rrt]
+provider = "ompl==2.0.1"
+planner = "RRTConnect"
+# 本次比较每条路线的计算预算；不是飞行时长或动力学参数。
+timeout_s = 5.0
+
+[minimum_snap]
+# 复用已确认的数值优化迭代预算。
+expert_config = "configs/expert.toml"

@@ -1,0 +1,167 @@
+{
+  "speed_edges_mps": [
+    0.5,
+    1.0,
+    2.0,
+    3.0,
+    3.5
+  ],
+  "tracking_limits_m": [
+    0.4271761859367723,
+    0.4449054938078238,
+    0.6768664850871461,
+    0.6866970290607591
+  ],
+  "tracking_margin_m": 0.1,
+  "axis_band_m": 0.1,
+  "state_order": [
+    "straight",
+    "enter",
+    "hold",
+    "transition",
+    "recover",
+    "tracking"
+  ],
+  "leaves": [
+    {
+      "band": 0,
+      "state": "straight",
+      "side": ""
+    },
+    {
+      "band": 0,
+      "state": "enter",
+      "side": ""
+    },
+    {
+      "band": 0,
+      "state": "hold",
+      "side": ""
+    },
+    {
+      "band": 0,
+      "state": "transition",
+      "side": "L"
+    },
+    {
+      "band": 0,
+      "state": "transition",
+      "side": "R"
+    },
+    {
+      "band": 0,
+      "state": "recover",
+      "side": ""
+    },
+    {
+      "band": 0,
+      "state": "tracking",
+      "side": ""
+    },
+    {
+      "band": 1,
+      "state": "straight",
+      "side": ""
+    },
+    {
+      "band": 1,
+      "state": "enter",
+      "side": ""
+    },
+    {
+      "band": 1,
+      "state": "hold",
+      "side": ""
+    },
+    {
+      "band": 1,
+      "state": "transition",
+      "side": "L"
+    },
+    {
+      "band": 1,
+      "state": "transition",
+      "side": "R"
+    },
+    {
+      "band": 1,
+      "state": "recover",
+      "side": ""
+    },
+    {
+      "band": 1,
+      "state": "tracking",
+      "side": ""
+    },
+    {
+      "band": 2,
+      "state": "straight",
+      "side": ""
+    },
+    {
+      "band": 2,
+      "state": "enter",
+      "side": ""
+    },
+    {
+      "band": 2,
+      "state": "hold",
+      "side": ""
+    },
+    {
+      "band": 2,
+      "state": "transition",
+      "side": "L"
+    },
+    {
+      "band": 2,
+      "state": "transition",
+      "side": "R"
+    },
+    {
+      "band": 2,
+      "state": "recover",
+      "side": ""
+    },
+    {
+      "band": 2,
+      "state": "tracking",
+      "side": ""
+    },
+    {
+      "band": 3,
+      "state": "straight",
+      "side": ""
+    },
+    {
+      "band": 3,
+      "state": "enter",
+      "side": ""
+    },
+    {
+      "band": 3,
+      "state": "hold",
+      "side": ""
+    },
+    {
+      "band": 3,
+      "state": "transition",
+      "side": "L"
+    },
+    {
+      "band": 3,
+      "state": "transition",
+      "side": "R"
+    },
+    {
+      "band": 3,
+      "state": "recover",
+      "side": ""
+    },
+    {
+      "band": 3,
+      "state": "tracking",
+      "side": ""
+    }
+  ]
+}

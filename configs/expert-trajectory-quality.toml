@@ -1,0 +1,22 @@
+[maps]
+enforce_bounds = true
+
+[physics]
+horizontal_limit_mode = "level_tilt"
+randomization_config = "../runtime/gazebo-minco/configs/high_speed_navigation.toml"
+roll_pitch_rate_limit_deg_s = [
+    220.0,
+    220.0,
+]
+
+[loss]
+collision_weight = 0.4
+risk_tail_fraction = 0.1
+interval_count = 128
+safety_margin_m = 0.1
+risk_decay_m = 0.15
+dynamics_weight = 1.0
+dynamics_reduction = "constraint_peak"
+speed_weight = 0.2
+time_weight_per_s = 0.05
+length_weight = 0.02

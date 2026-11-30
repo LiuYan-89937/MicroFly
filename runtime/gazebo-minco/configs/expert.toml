@@ -1,0 +1,69 @@
+# 用户确认的 Agile 采样参数；角度名称按原项目的球坐标定义。
+# theta 是相对竖直轴的极角，phi 是水平面方位角。
+[sampling]
+bspline_anchors = 3
+steps_per_batch = 256
+maximum_batches = 3
+theta_increment_rad = 0.03
+phi_increment_rad = 0.05
+radius_log_increment = 0.05
+# 初始批次约 ±5% 径向扰动；设为 0 可恢复原 Agile 固定半径的采样空间。
+metropolis_temperature = 1.0
+minimum_path_rms_m = 0.25
+maximum_cost_gap = 1.0
+# 每批扩大一档扰动；有效、非近似重复且代价在最优有效代价 +1 内，收满 K 即停。
+# 最多 3×256=768 次；不足 K 时保存已有候选，不放宽物理约束。
+
+[polynomial]
+order = 8
+initial_continuity_order = 2
+# 2 表示起点位置、速度、加速度一致；不额外添加低速起步速度。
+# 搜索时域从 high_speed_navigation.toml 的 prediction_horizon_s 读取。
+# 保留数量从 training.toml 的 candidate_count 读取，避免同一数值在多处漂移。
+
+[reference]
+provider = "rpg_mpc"
+# RPG-MPC 是参考生成器；其结果仍需经过采样、起点约束与统一物理筛选。
+
+[global_planner]
+provider = "rpg_mpl_ros"
+primitive_duration_s = 0.4
+heuristic_weight = 2.0
+time_weight = 10000.0
+control_levels_per_axis = 3
+maximum_expansions = 500000
+horizontal_jerk_range_mps3 = 5.0
+vertical_jerk_range_mps3 = 1.25
+terminal_maximum_duration_s = 4.0
+heuristic_mode = "map_distance"
+# 复用任务路线的网格尺度，用 scikit-image 求绕障剩余距离，引导原 MPL 图搜索。
+# 选 goal_distance 可使用原版直接目标距离；启发式只排序，运动基元仍须完整物理检查。
+# 三维搜索；速度、加速度、机体包络和余量复用实际任务与统一求值器。
+# 每轴三档，共 27 个 jerk 提案；单段加速度变化为水平 ±2、竖直 ±0.5 m/s²。
+# 按距离与速度上限筛选可能到达的停止段，再执行完整物理检查。
+# 全局停止段最长 4 s、按采样周期离散；网络与 RPG-MPC 的局部时域统一为 0.5 s。
+# 仅接受通过完整物理检查的连接，并在其中选择最短时长；失败则继续 MPL 搜索。
+
+[mpc]
+step_s = 0.1
+iterations = 50
+maximum_bodyrate_xy_radps = 5.0
+maximum_bodyrate_z_radps = 2.0
+state_cost_exponential = 0.0
+input_cost_exponential = 0.0
+# 来源：Agile data_generation/traj_sampler/parameters/mpc_params.yaml。
+# 5 个区间由固定预测时域 0.5 s 除以 step_s 得到。旧 2 s 原生求解器须重新生成。
+# 实际最大比推力 = maximum_thrust_n * usable_thrust_fraction / mass_kg。
+# 最小比推力由 |g| + 竖直加速度下界推导，不采用旧文件误标为 N 的固定值。
+
+[mpc.state_cost]
+position_xy = 200.0
+position_z = 500.0
+attitude = 20.0
+velocity = 10.0
+perception = 0.0
+
+[mpc.input_cost]
+thrust = 1.0
+pitchroll = 1.0
+yaw = 1.0

@@ -1,0 +1,17 @@
+{
+  "gcopter": {
+    "url": "https://github.com/ZJU-FAST-Lab/GCOPTER",
+    "commit": "e0444f6d47b84f972ced91746b05feb36ce1fd4f"
+  },
+  "flyvis": {
+    "url": "https://github.com/TuragaLab/flyvis",
+    "commit": "0a69fa2fc8e1bfe1d837d722c252ab5f5d6fcbfa"
+  },
+  "gz_sensors8": {
+    "url": "https://github.com/gazebosim/gz-sensors",
+    "commit": "9348f9fe8a11b9d50381819f51e17e136aedab8a",
+    "backports": [
+      "8d9fef11078368622150c98688a6eda5fc7163c1"
+    ]
+  }
+}

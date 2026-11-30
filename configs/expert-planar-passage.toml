@@ -1,0 +1,59 @@
+[scene_modules]
+layout = "planar"
+
+[local_collection]
+goal_sampling = "planar_passage"
+initial_speed_fraction = [1.0, 1.0]
+
+[crossing]
+after_obstacle_m = [1.0, 2.0]
+avoidance_patterns = ["single", "multi_module", "through_gap"]
+# Distance from the start to the first physical surface. The far end also
+# covers at least the configured two-second reaction time at cruise speed.
+approach_by_speed = [
+    [0.5, 0.75, 2.50],
+    [1.0, 1.25, 3.00],
+    [1.5, 1.25, 3.00],
+    [2.0, 1.50, 4.00],
+    [2.5, 1.75, 5.00],
+    [3.0, 2.00, 6.00],
+    [3.5, 2.50, 7.00],
+]
+
+[fixed_axis]
+recovery_time_s = 2.0
+axis_band_m = 0.10
+lateral_speed_band_mps = 0.10
+dwell_s = 1.0
+cruise_through_gap = true
+limit_axis_backtrack = true
+rotate_root_speed_bands = true
+visit_post_pass_recovery = true
+
+[quota]
+speed_bands_mps = [[0.5, 3.5]]
+
+[training_mix]
+obstacle_observations_per_group = 3
+straight_observations_per_group = 1
+
+[quality]
+maximum_detour_ratio = 2.0
+maximum_axis_backtrack_m = 0.75
+backtrack_reference = "physical_passages"
+
+[pilot]
+rrt_attempts = 2
+side_grid_frontends = ["grid_shortest", "grid_clearance"]
+preload_native_worker = true
+reaction_time_s = 2.0
+
+# The paired passage pilot tested the native grid's first three lateral offsets.
+# These points and speeds condition the teacher only.
+[pilot.passage_search]
+lateral_offsets_m = [0.0, 0.25, 0.50]
+speed_fractions = [1.0, 0.75, 0.50]
+use_designated_opening = true
+
+[rendering]
+ground_at_lower_bound = true

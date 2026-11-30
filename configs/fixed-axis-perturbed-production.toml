@@ -1,0 +1,65 @@
+workflow = "expert-workflow.toml"
+policy = "expert-planar-passage.toml"
+output = "../outputs/fixed-axis-expert"
+train_observations = 200000
+maps_per_template = 14
+max_depth = 2
+balance_straight_roots = true
+visit_spacing_m = 0.10
+perturbation_bank = "../data/calibration/residuals.npz"
+
+[supervision]
+trajectory = "training/trajectory.toml"
+scoring = "training/scoring.toml"
+
+[splits]
+test_observations = 20000
+train_seed = 91200000
+test_seed = 92200000
+
+[collection_execution]
+map_workers = 12
+
+[observation_attitude]
+maximum_rate_deg_s = 45.0
+acceleration_deg_s2 = 60.0
+
+[loss]
+pv_time_weight_floor = 0.2
+pv_time_half_life_s = 0.5
+
+[training_mix.speed_motion_grid]
+centers_mps = [0.5, 1.0, 1.5, 2.0, 2.5, 3.0, 3.5]
+# A row is active avoidance, post-pass return, empty straight, visible-obstacle straight.
+counts = [
+    [15000, 4000, 5000, 6000],
+    [14000, 4000, 4000, 6000],
+    [14000, 5000, 4000, 5000],
+    [14000, 5000, 4000, 5000],
+    [14000, 6000, 3000, 5000],
+    [14000, 7000, 3000, 4000],
+    [15000, 9000, 2000, 4000],
+]
+# single, consecutive obstacles, finite opening
+avoidance_percent = [20, 40, 40]
+# normal, estimated state only, physical state only, combined
+source_percent = [40, 20, 20, 20]
+
+[root_schedule]
+interior_strata = 4
+height_agl_range_m = [0.5, 1.5]
+
+[indoor]
+visibility_profile = "../assets/sensors/d430/indoor-navigation-visibility.json"
+observation_profile = "../assets/sensors/d430/indoor-stereo-navigation-v2.json"
+depth_encoding = "uint16_mm"
+wall_outset_m = 2.0
+
+[depth_rendering]
+render_enclosure = false
+noise_strength_range = [0.65, 0.85]
+
+[flyvis]
+# Worker layout used to build the reference feature cache.
+workers = 6
+threads_per_worker = 2

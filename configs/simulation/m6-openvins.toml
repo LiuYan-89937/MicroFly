@@ -1,0 +1,13 @@
+# Relative paths in this profile are resolved from the project root.
+[policy]
+checkpoint = "outputs/fixed-axis-dagger-openvins/round-06/training/checkpoints/epoch-0005.pt"
+collection = "outputs/fixed-axis-expert/train/dataset/collection.toml"
+
+[simulation]
+suite = "outputs/fixed-axis-simulation/suite.json"
+environment = "configs/simulation/gazebo-macos-env.json"
+airframe = "configs/simulation/px4-airframe.sh"
+odometry_template = "configs/simulation/openvins"
+odometry_image = "microfly-openvins-replay:2.7"
+prediction_delay_ms = 15.0
+sitl_instance = 5

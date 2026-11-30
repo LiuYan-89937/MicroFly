@@ -1,0 +1,10 @@
+[dynamics]
+speed_limit_mps = 10.0
+horizontal_acceleration_limit_mps2 = 7.0
+vertical_acceleration_range_mps2 = [
+    -2.5,
+    2.5,
+]
+tilt_limit_deg = 35.0
+usable_thrust_fraction = 0.85
+gravity_mps2 = 9.8

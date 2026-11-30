@@ -1,0 +1,8 @@
+[depth_observations]
+profile = "d430-depth-training.json"
+spectrum = "../assets/sensors/d430/field-hole-spectrum.npy"
+clean_probability = 0.25
+strength_range = [
+    0.6,
+    0.8,
+]

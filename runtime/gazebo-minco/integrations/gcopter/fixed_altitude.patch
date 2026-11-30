@@ -1,0 +1,62 @@
+--- a/gcopter/gcopter.hpp
++++ b/gcopter/gcopter.hpp
+@@ -51,6 +51,8 @@
+         minco::MINCO_S3NU minco;
+         flatness::FlatnessMap flatmap;
+ 
++        bool fixedAltitude = false;
++        double altitude = 0.0;
+         double rho;
+         Eigen::Matrix3d headPVA;
+         Eigen::Matrix3d tailPVA;
+@@ -484,6 +486,7 @@
+ 
+             forwardT(tau, obj.times);
+             forwardP(xi, obj.vPolyIdx, obj.vPolytopes, obj.points);
++            if (obj.fixedAltitude) obj.points.row(2).setConstant(obj.altitude);
+ 
+             double cost;
+             obj.minco.setParameters(obj.points, obj.times);
+@@ -503,6 +506,7 @@
+             cost += weightT * obj.times.sum();
+             obj.gradByTimes.array() += weightT;
+ 
++            if (obj.fixedAltitude) obj.gradByPoints.row(2).setZero();
+             backwardGradT(tau, obj.gradByTimes, gradTau);
+             backwardGradP(xi, obj.vPolyIdx, obj.vPolytopes, obj.gradByPoints, gradXi);
+             normRetrictionLayer(xi, obj.vPolyIdx, obj.vPolytopes, cost, gradXi);
+@@ -806,6 +810,18 @@
+             return true;
+         }
+ 
++        // Restrict MINCO knot variables before solving, including chain-rule gradients.
++        // The horizontal optimizer retains the upstream corridor and dynamics penalties.
++        inline void setFixedAltitude()
++        {
++            if (headPVA(2, 0) != tailPVA(2, 0) ||
++                !headPVA.row(2).tail<2>().isZero(0.0) ||
++                !tailPVA.row(2).tail<2>().isZero(0.0))
++                throw std::invalid_argument("Fixed altitude requires equal endpoint heights and zero vertical V/A");
++            fixedAltitude = true;
++            altitude = headPVA(2, 0);
++        }
++
+         inline double optimize(Trajectory<5> &traj,
+                                const double &relCostTol)
+         {
+@@ -814,6 +830,7 @@
+             Eigen::Map<Eigen::VectorXd> xi(x.data() + temporalDim, spatialDim);
+ 
+             setInitial(shortPath, allocSpeed, pieceIdx, points, times);
++            if (fixedAltitude) points.row(2).setConstant(altitude);
+             backwardT(times, tau);
+             backwardP(points, vPolyIdx, vPolytopes, xi);
+ 
+@@ -836,6 +853,7 @@
+             {
+                 forwardT(tau, times);
+                 forwardP(xi, vPolyIdx, vPolytopes, points);
++                if (fixedAltitude) points.row(2).setConstant(altitude);
+                 minco.setParameters(points, times);
+                 minco.getTrajectory(traj);
+             }

@@ -1,0 +1,12 @@
+output = "outputs/fixed-axis-dagger-openvins"
+collection_config = "configs/fixed-axis-rolling-dagger.toml"
+trajectory_config = "outputs/fixed-axis-expert/trajectory.toml"
+state_calibration = "configs/dagger-state-calibration.json"
+rounds = 6
+new_observations = 2000
+samples_per_epoch = 20000
+epochs_per_round = 5
+
+[rollout]
+seed = 20261128
+retain_px4_ulog = false

@@ -1,0 +1,285 @@
+vehicle = "../assets/models/fastlab_micro_d430/vehicle.json"
+world_template = "../assets/worlds/primitive.sdf"
+
+[dataset]
+output = "../outputs/expert-spread"
+scene_prefix = "train-"
+runtime = "recursive-paired-runtime.toml"
+sequence = "expert-trajectory-quality.toml"
+base_checkpoint = "../assets/flyvis-optic-flow-official/frozen-initialization.pt"
+noise_source = "depth-observations.toml"
+training_labels = 20
+history_s = 1.0
+horizon_s = 2.0
+duration_range_s = [
+    2.0,
+    2.0,
+]
+goal_source = "unit_task_direction"
+representation_pieces = 3
+trajectory_sample_count = 61
+minimum_body_clearance_m = 0.1
+storage_mount = ".."
+minimum_free_gib = 40.0
+poll_interval_s = 5.0
+
+[quota]
+speed_bands_mps = [
+    [
+        0.2,
+        3.5,
+    ],
+]
+
+[quota.families]
+forest = 20
+
+[maps]
+seed = 20261117
+maps_per_family = 2
+lower_m = [
+    -50.0,
+    -50.0,
+    0.0,
+]
+upper_m = [
+    50.0,
+    50.0,
+    6.0,
+]
+wall_thickness_m = 0.2
+pillar_radius_m = [
+    0.2,
+    0.6,
+]
+pillar_surface_gap_m = 1.0
+density_per_m2 = [
+    0.1,
+    0.18,
+]
+
+[sampling]
+height_m = [
+    0.5,
+    2.5,
+]
+max_consecutive_failures = 100
+
+[route_planning]
+motion_space = "horizontal"
+frontend = "grid_shortest"
+archive = "../runtime/gazebo-minco"
+gcopter_source = "../third_party/gcopter"
+gcopter_build = "../build/gcopter"
+reuse_scene_grid = true
+endpoint_strategy = "free_space"
+route_boundary_margin_m = 1.0
+endpoint_boundary_margin_m = 1.0
+route_max_height_m = 5.0
+start_height_range_m = [
+    0.5,
+    2.5,
+]
+goal_height_range_m = [
+    0.5,
+    2.5,
+]
+endpoint_distance_range_m = [
+    20.0,
+    60.0,
+]
+max_endpoint_attempts = 1000
+rrt_timeout_s = 5.0
+route_timeout_s = 120.0
+label_spacing_m = 0.5
+
+[planning]
+workers = 1
+
+[rendering]
+workers = 1
+max_initializing = 2
+cpu_threads_per_worker = 1
+command = [
+    "gz",
+    "sim",
+    "-s",
+    "--headless-rendering",
+]
+transport_module = "gz.transport13"
+messages_module = "gz.msgs10"
+timeout_s = 60.0
+status_interval_frames = 60
+
+[attitude]
+maximum_rate_deg_s = 60.0
+acceleration_deg_s2 = 20.0
+
+[cache]
+cpu_threads = 8
+cache_device = "cpu"
+cache_loader_workers = 4
+cache_route_batch_size = 64
+cache_chunk_frames = 32
+cache_checkpoint_every_chunks = 100
+cache_report_every_chunks = 10
+
+[expert]
+candidate_count = 2
+alternative_attempts = 2
+seed_stride = 1000000
+maximum_fit_rmse = [
+    0.1,
+    0.2,
+    0.5,
+]
+maximum_dynamics_loss = 0.0
+minimum_mode_separation_m = 0.3
+diversity_after_s = 0.2
+
+[pilot]
+render_execution = "validation-render-execution.json"
+rrt_attempts = 6
+maximum_requests_per_observation = 8
+seed = 20261118
+sample_period_s = 0.02
+minimum_endpoint_clearance_m = 0.65
+reaction_time_s = 1.0
+braking_acceleration_mps2 = 3.0
+minimum_after_obstacle_m = 3.0
+future_route_time_s = 4.0
+heading_trials = 32
+state_trials = 300
+lateral_radius_fraction = [
+    -0.35,
+    0.35,
+]
+straight_lateral_margin_m = [
+    0.35,
+    0.8,
+]
+nearby_obstacle_m = 4.0
+minimum_straight_displacement_ratio = 0.98
+transition_progress_fraction = [
+    0.25,
+    0.8,
+]
+
+[pilot.counts]
+avoid = 10
+transition = 5
+visible_straight = 4
+empty_straight = 1
+
+[quality]
+maximum_detour_ratio = 1.5
+maximum_route_backtrack_m = 0.25
+minimum_mode_separation_m = 0.3
+boundary_position_tolerance_m = 1e-06
+boundary_velocity_tolerance_mps = 1e-06
+boundary_acceleration_tolerance_mps2 = 1e-06
+
+[local_collection]
+seed = 20261120
+tasks = 1
+tasks_per_scene = 1
+avoid_fraction = 0.75
+worker_stages = [
+    4,
+]
+max_attempts = 12
+obstacle_count = [
+    6,
+    6,
+]
+cylinder_diameter_m = [
+    0.2,
+    1.2,
+]
+box_side_m = [
+    0.2,
+    1.2,
+]
+wall_length_m = [
+    1.0,
+    4.0,
+]
+wall_thickness_m = [
+    0.1,
+    0.4,
+]
+minimum_surface_gap_m = 0.75
+layout_half_extent_m = 3.0
+world_half_extent_m = 20.0
+height_m = 1.5
+obstacle_height_m = 6.0
+initial_speed_fraction = [
+    0.0,
+    1.0,
+]
+lateral_probability = 0.15
+lateral_heading_deg = 20.0
+endpoint_heading_offset_deg = 35.0
+goal_sampling = "module_free_space"
+goal_layout_scale = 1.0
+visit_period_s = 0.1
+reference_routes_per_task = 1
+preview_states_per_route = 12
+visual_hz = 15.0
+history_s = 1.0
+monitor_period_s = 2.0
+
+[benchmark]
+task_count = 4
+repetitions = 2
+workers = [
+    1,
+    2,
+    4,
+    8,
+]
+
+[candidate_selection]
+quality_metrics = [
+    "clearance_m",
+    "peak_acceleration_mps2",
+    "jerk_mean_square",
+    "length_m",
+]
+
+[recursive_collection]
+balance_visit_categories = true
+budget_policy = "balanced_roots_and_depths"
+root_tasks = 4
+max_depth = 2
+visit_spacing_m = 0.5
+budget_coordinate = "arc"
+budget_selection = "contiguous_arc"
+budget_seed = 20261120
+max_nodes = 160
+workers = 8
+arrival_radius_m = 1.0
+
+[scene_modules]
+count = 3
+center_spacing_m = 7.0
+lateral_jitter_m = 1.5
+half_extent_m = 2.5
+
+[retarget]
+enabled = true
+trigger = "task_progress"
+maximum_goal_change_deg = 35.0
+maximum_heading_change_deg = 75.0
+after_obstacle_m = [
+    1.0,
+    3.0,
+]
+lateral_offset_m = [
+    -0.5,
+    0.5,
+]
+distance_m = [
+    1.0,
+    12.0,
+]

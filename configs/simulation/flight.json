@@ -1,0 +1,93 @@
+{
+  "maximum_observation_lag_s": 0.5,
+  "px4_instance": 5,
+  "px4_tracking": {
+    "velocity_derivative_gain_xy": 0.20000000298023224,
+    "damping_ratio_xy": 1.0,
+    "compensate_derivative_feedforward": false,
+    "position_gain_xy": 0.949999988079071,
+    "velocity_gain_xy": null
+  },
+  "vins": {
+    "plan": {
+      "sensor": {
+        "transport_module": "gz.transport13",
+        "messages_module": "gz.msgs10",
+        "image_topics": [
+          "/microfly_vins/infra1",
+          "/microfly_vins/infra2"
+        ],
+        "imu_topic": "/world/microfly_sequence_depth_px4/model/microfly_sequence_vehicle/link/base_link/sensor/imu_sensor/imu",
+        "frame_ids": [
+          "vins_camera_left",
+          "vins_camera_right",
+          "base_link"
+        ],
+        "sensor_source": "Gazebo native IMU used by simulated PX4, directly sampled; MAVROS filtering not reproduced; RGB Gazebo stereo converted to mono8 (visible-light approximation, not a physical infrared sensor model)",
+        "host": "127.0.0.1",
+        "port": 61380,
+        "timeout_s": 30.0,
+        "max_buffered_samples": 9300
+      },
+      "imu_gate": {
+        "gravity_mps2": 9.805,
+        "acceleration_tolerance_mps2": 1.5,
+        "gyro_tolerance_rps": 0.15000000000000002,
+        "duration_s": 1.0
+      },
+      "visual_odometry": {
+        "endpoint": "udpin:127.0.0.1:14550",
+        "source_system": 250,
+        "frd_from_vins_world": [
+          [
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            -1.0
+          ]
+        ],
+        "local_origin_m": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "align_initial_heading": true,
+        "forward_period_s": 0.004,
+        "minimum_timesync_responses": 500,
+        "timesync_timeout_s": 500.0,
+        "timesync_request": {
+          "target_system": 6,
+          "rate_hz": 10.0,
+          "retry_period_s": 0.5,
+          "report_every_responses": 100
+        }
+      },
+      "hover": {
+        "command_mode": "pva_zero",
+        "height_above_launch_m": 2.0,
+        "arrival_position_tolerance_m": 0.3,
+        "arrival_speed_tolerance_mps": 0.2,
+        "arrival_hold_s": 1.0,
+        "duration_s": 10.0,
+        "takeoff_timeout_s": 225.0,
+        "startup_timeout_s": 225.0
+      },
+      "simulation_clock": {
+        "transport_module": "gz.transport13",
+        "messages_module": "gz.msgs10",
+        "topic": "/world/microfly_sequence_depth_px4/clock"
+      },
+      "px4_instance": 5
+    },
+    "instance_id": 5
+  }
+}

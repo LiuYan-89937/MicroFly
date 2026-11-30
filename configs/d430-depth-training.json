@@ -1,0 +1,34 @@
+{
+  "seed": 15112026,
+  "clean_sequence_probability": 0.0,
+  "inverse_depth_std_per_m": 0.0036720379580201133,
+  "disparity_correlation_pixels": 1.2,
+  "disparity_correlation_time_s": 0.3,
+  "edge_jump_m": 0.15,
+  "edge_jump_relative": 0.05,
+  "edge_band_pixels": 1,
+  "edge_dropout_fraction": 0.12,
+  "edge_correlation_pixels": 3.0,
+  "edge_correlation_time_s": 0.6,
+  "hole_fraction": 0.421923828125,
+  "hole_correlation_pixels": 5.0,
+  "hole_correlation_time_s": 1.5,
+  "edge_outlier_probability": 0.003,
+  "latency_frames_range": [
+    0,
+    0
+  ],
+  "latency_change_probability": 0.01,
+  "frame_drop_probability": 0.0,
+  "mount_translation_max_m": [
+    0.0,
+    0.0,
+    0.0
+  ],
+  "mount_rotation_max_deg": [
+    0.0,
+    0.0,
+    0.0
+  ],
+  "depth_quantization_m": 0.0010000000474974513
+}

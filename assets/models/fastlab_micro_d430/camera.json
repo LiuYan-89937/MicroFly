@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "camera": {
+    "height": 480,
+    "width": 640,
+    "fx": 417.0321193091858,
+    "fy": 399.42707576412437,
+    "cx": 320.0,
+    "cy": 240.0
+  },
+  "sensor": "base_link::D430",
+  "topic": "/fastlab/depth",
+  "sample_rate_hz": 30.0,
+  "near_m": 0.2,
+  "far_m": 10.0,
+  "body_frame": "base_link",
+  "body_from_optical": [
+    [
+      0.0,
+      0.0,
+      1.0,
+      0.045265
+    ],
+    [
+      -1.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      -1.0,
+      0.0,
+      0.027
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "intrinsics_source": "sdf_lens_intrinsics",
+  "provenance": {
+    "sdformat_module": "sdformat14",
+    "source": "assets/models/fastlab_micro_d430/model.sdf",
+    "expanded_sdf_sha256": "66d420563b8f6338285e4c9d38513dd3e24ed906e1401d19029535083959f91f"
+  }
+}

@@ -1,0 +1,71 @@
+{
+  "schema_version": 1,
+  "model": "fastlab_micro_d430",
+  "body_frame": "base_link",
+  "envelope": {
+    "radius_m": 0.11213332009745514
+  },
+  "mass_kg": 0.2935,
+  "maximum_thrust_n": 6.90312,
+  "links": [
+    {
+      "name": "base_link",
+      "mass_kg": 0.2903
+    },
+    {
+      "name": "rotor_0",
+      "mass_kg": 0.0008
+    },
+    {
+      "name": "rotor_1",
+      "mass_kg": 0.0008
+    },
+    {
+      "name": "rotor_2",
+      "mass_kg": 0.0008
+    },
+    {
+      "name": "rotor_3",
+      "mass_kg": 0.0008
+    }
+  ],
+  "motors": [
+    {
+      "joint": "rotor_0_joint",
+      "link": "rotor_0",
+      "motor_constant": 1.9175333333333335e-07,
+      "maximum_angular_velocity_radps": 3000.0,
+      "time_constant_up_s": 0.01,
+      "time_constant_down_s": 0.02
+    },
+    {
+      "joint": "rotor_1_joint",
+      "link": "rotor_1",
+      "motor_constant": 1.9175333333333335e-07,
+      "maximum_angular_velocity_radps": 3000.0,
+      "time_constant_up_s": 0.01,
+      "time_constant_down_s": 0.02
+    },
+    {
+      "joint": "rotor_2_joint",
+      "link": "rotor_2",
+      "motor_constant": 1.9175333333333335e-07,
+      "maximum_angular_velocity_radps": 3000.0,
+      "time_constant_up_s": 0.01,
+      "time_constant_down_s": 0.02
+    },
+    {
+      "joint": "rotor_3_joint",
+      "link": "rotor_3",
+      "motor_constant": 1.9175333333333335e-07,
+      "maximum_angular_velocity_radps": 3000.0,
+      "time_constant_up_s": 0.01,
+      "time_constant_down_s": 0.02
+    }
+  ],
+  "provenance": {
+    "sdformat_module": "sdformat14",
+    "source": "assets/models/fastlab_micro_d430/model.sdf",
+    "expanded_sdf_sha256": "66d420563b8f6338285e4c9d38513dd3e24ed906e1401d19029535083959f91f"
+  }
+}

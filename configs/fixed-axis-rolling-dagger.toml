@@ -1,0 +1,15 @@
+reference_design = "configs/simulation/dagger-reference.json"
+round_observations = 2000
+
+[rollout]
+simulation_profile = "configs/simulation/m6-openvins.toml"
+seed = 20261126
+simulation_instances = [5, 6, 7, 8]
+aircraft_per_world = 2
+vins_image_transport = "binary"
+teacher_workers = 4
+teacher_timeout_s = 60.0
+cruise_visit_probability = 0.15
+minimum_axis_conflicts = 2
+poll_s = 0.05
+teacher_scene_cache = 4

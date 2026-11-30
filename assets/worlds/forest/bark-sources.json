@@ -1,0 +1,9 @@
+{
+  "license": "CC0",
+  "provider": "Poly Haven",
+  "assets": {
+    "forest_floor.jpg": "https://polyhaven.com/a/forest_floor",
+    "bark_brown_02.jpg": "https://polyhaven.com/a/bark_brown_02"
+  },
+  "use": "visual material only; collision geometry remains unchanged"
+}

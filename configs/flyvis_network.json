@@ -1,0 +1,57 @@
+{
+  "connectome": {
+    "type": "ConnectomeFromAvgFilters",
+    "file": "fib25-fib19_v2.2.json",
+    "extent": 15,
+    "n_syn_fill": 1
+  },
+  "dynamics": {
+    "type": "PPNeuronIGRSynapses",
+    "activation": {"type": "relu"}
+  },
+  "node_config": {
+    "bias": {
+      "type": "RestingPotential",
+      "groupby": ["type"],
+      "initial_dist": "Normal",
+      "mode": "sample",
+      "requires_grad": true,
+      "mean": 0.5,
+      "std": 0.05,
+      "penalize": {"activity": true},
+      "seed": 0
+    },
+    "time_const": {
+      "type": "TimeConstant",
+      "groupby": ["type"],
+      "initial_dist": "Value",
+      "value": 0.05,
+      "requires_grad": true
+    }
+  },
+  "edge_config": {
+    "sign": {
+      "type": "SynapseSign",
+      "initial_dist": "Value",
+      "requires_grad": false,
+      "groupby": ["source_type", "target_type"]
+    },
+    "syn_count": {
+      "type": "SynapseCount",
+      "initial_dist": "Lognormal",
+      "mode": "mean",
+      "requires_grad": false,
+      "std": 1.0,
+      "groupby": ["source_type", "target_type", "dv", "du"]
+    },
+    "syn_strength": {
+      "type": "SynapseCountScaling",
+      "initial_dist": "Value",
+      "requires_grad": true,
+      "scale": 0.01,
+      "clamp": "non_negative",
+      "groupby": ["source_type", "target_type"]
+    }
+  },
+  "stimulus_config": {"type": "Stimulus", "init_buffer": false}
+}

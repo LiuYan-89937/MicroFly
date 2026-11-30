@@ -1,0 +1,75 @@
+{
+  "schema_version": 1,
+  "model": "x500_depth",
+  "body_frame": "base_link",
+  "envelope": {
+    "radius_m": 0.39315465072904976
+  },
+  "mass_kg": 2.1253076923076923,
+  "maximum_thrust_n": 34.19432,
+  "links": [
+    {
+      "name": "base_link",
+      "mass_kg": 2.0
+    },
+    {
+      "name": "rotor_0",
+      "mass_kg": 0.016076923076923075
+    },
+    {
+      "name": "rotor_1",
+      "mass_kg": 0.016076923076923075
+    },
+    {
+      "name": "rotor_2",
+      "mass_kg": 0.016076923076923075
+    },
+    {
+      "name": "rotor_3",
+      "mass_kg": 0.016076923076923075
+    },
+    {
+      "name": "camera_link",
+      "mass_kg": 0.061
+    }
+  ],
+  "motors": [
+    {
+      "joint": "rotor_0_joint",
+      "link": "rotor_0",
+      "motor_constant": 8.54858e-06,
+      "maximum_angular_velocity_radps": 1000.0,
+      "time_constant_up_s": 0.0125,
+      "time_constant_down_s": 0.025
+    },
+    {
+      "joint": "rotor_1_joint",
+      "link": "rotor_1",
+      "motor_constant": 8.54858e-06,
+      "maximum_angular_velocity_radps": 1000.0,
+      "time_constant_up_s": 0.0125,
+      "time_constant_down_s": 0.025
+    },
+    {
+      "joint": "rotor_2_joint",
+      "link": "rotor_2",
+      "motor_constant": 8.54858e-06,
+      "maximum_angular_velocity_radps": 1000.0,
+      "time_constant_up_s": 0.0125,
+      "time_constant_down_s": 0.025
+    },
+    {
+      "joint": "rotor_3_joint",
+      "link": "rotor_3",
+      "motor_constant": 8.54858e-06,
+      "maximum_angular_velocity_radps": 1000.0,
+      "time_constant_up_s": 0.0125,
+      "time_constant_down_s": 0.025
+    }
+  ],
+  "provenance": {
+    "sdformat_module": "sdformat14",
+    "source": "third_party/PX4-Autopilot/Tools/simulation/gz/models/x500_depth/model.sdf",
+    "expanded_sdf_sha256": "cc235f7700ed904ee8cf14e515da9c5ee935ade362a8ae8508412ab15f2a3092"
+  }
+}

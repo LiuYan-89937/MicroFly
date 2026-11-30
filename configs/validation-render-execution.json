@@ -1,0 +1,11 @@
+{
+  "render_command": [
+    "gz",
+    "sim",
+    "-s",
+    "--headless-rendering"
+  ],
+  "environment": {},
+  "render_workers": 2,
+  "real_time_factor": 0.0
+}

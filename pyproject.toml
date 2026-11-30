@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "microfly"
+version = "0.1.0"
+description = "固定世界航向的 FlyVis 双轨迹导航、专家监督与 DAgger"
+requires-python = ">=3.11"
+dependencies = ["numpy"]
+
+[project.optional-dependencies]
+model = ["torch>=2.4"]
+training = ["torch>=2.4", "tomli-w>=1.0", "scipy", "numba", "scikit-image", "psutil", "ompl==2.0.1", "PyYAML", "pybind11>=2.12"]
+simulation = ["torch>=2.4", "tomli-w>=1.0", "scipy", "numba", "scikit-image", "psutil", "pymavlink", "Pillow", "PyYAML"]
+test = ["pytest"]
+# 只在导出官方连接组时使用；FlyVis 的环境还要求 Python < 3.13。
+flyvis = ["flyvis @ git+https://github.com/TuragaLab/flyvis.git@0a69fa2fc8e1bfe1d837d722c252ab5f5d6fcbfa"]
+
+[project.scripts]
+microfly-export-connectome = "microfly.planner.export:main"
+
+[tool.setuptools.packages.find]
+where = ["src", "models"]
+include = ["microfly", "microfly.*", "microfly_flyvis", "microfly_fixed_axis"]
+
+[tool.pytest.ini_options]
+testpaths = ["src", "tools", "tests"]

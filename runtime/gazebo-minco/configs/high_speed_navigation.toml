@@ -1,0 +1,121 @@
+# 已确认的高速三维静态避障实验配置。
+# 这里保存实验约定，不代表已经完成训练、PX4 接入或机体能力验证。
+# 机体质量、惯量、最大物理推力和碰撞包络由实际 SDF 资产提供，不填入估计常数。
+
+[timing]
+sample_rate_hz = 30.0
+prediction_horizon_s = 0.5
+maximum_camera_jitter_s = 0.002
+maximum_state_gap_periods = 1.0
+# 以深度曝光仿真时刻插值真值状态；超限或丢帧切断片段，不复制图像。
+# 训练、验证和推理共用固定 0.5 s 时域；不采样 T，也不把 T 输入网络。
+
+[dynamics]
+speed_limit_mps = 10.0
+horizontal_acceleration_limit_mps2 = 7.0
+vertical_acceleration_range_mps2 = [-2.5, 2.5]
+tilt_limit_deg = 35.0
+usable_thrust_fraction = 0.85
+# 垂直加速度按世界坐标向上为正，表示平移加速度，已扣除重力。
+# 上述限制须联合检查；usable_thrust_fraction 是物理推力比例，不直接当作油门。
+
+[arrival]
+position_tolerance_m = 0.30
+speed_tolerance_mps = 0.20
+hold_duration_s = 1.0
+# 连续满足位置和速度判据才算到达；随后继续悬停并记录轨迹。
+# 任务的期望巡航速度保持原值，到达行为由标签与目标表达。
+
+[collision]
+safety_margin_m = 0.10
+interval_count = 128
+distance_backend = "analytic"
+# 碰撞与动力学检查共用此连续区间精度，不作为图像/控制采样频率。
+# 解析距离来自最终 SDF 碰撞体；连续区间包络检查保留，训练与专家共用。
+
+[reference_tracking]
+acceleration_fraction = 0.80
+clearance_extra_m = 0.10
+settling_timeout_s = 10.0
+# 采集参考按 80% 加速度上限、安全余量再加 clearance_extra_m 规划。
+# 终点等待实际满足 arrival 判据，再记录一个 hold_duration_s 的悬停段。
+# 10 s 仅是参考结束后等待收敛的上限，超时记为失败，不提前宣布完成。
+
+[normalization]
+reference_time_s = 1.0
+# 保留原角速度和运动残差的单位换算尺度；此值不是预测时域。
+position_scale_m = 10.0
+velocity_scale_mps = 10.0
+acceleration_scale_mps2 = 6.0
+jerk_scale_mps3 = 20.0
+# 这些是量纲缩放；jerk_scale_mps3 不作为 jerk 硬上限。
+
+[collection]
+vehicle_model = "x500_depth"
+state_source = "gazebo_ground_truth"
+path_length_range_m = [20.0, 40.0]
+voxel_size_m = 0.05
+speed_bands_mps = [[1.0, 4.0], [4.0, 7.0], [7.0, 10.0]]
+speed_band_weights = [1.0, 1.0, 1.0]
+evaluation_speeds_mps = [2.0, 4.0, 6.0, 8.0, 10.0]
+# 等权抽取速度档，再在档内均匀抽取；每条任务固定一个期望速度。
+# path_length_range_m 指可行路线长度；不使用起终点直线距离代替。
+
+[collection.scene_fractions]
+open_flight_and_arrival = 0.16666666666666666
+single_obstacle = 0.16666666666666666
+slalom = 0.16666666666666666
+walls_and_openings = 0.16666666666666666
+vertical_obstacles = 0.16666666666666666
+mixed = 0.16666666666666666
+
+[collection.split_fractions]
+train = 0.80
+validation = 0.10
+test = 0.10
+# 按场景种子划分，完整任务不跨集合；不能把同一场景的相邻帧随机拆分。
+
+[randomization]
+mass_scale_range = [0.90, 1.10]
+thrust_coefficient_scale_range = [0.95, 1.05]
+motor_time_constant_scale_range = [0.80, 1.20]
+# 每条任务固定一组动力学参数，专家使用相同参数。
+# 固定几何下，惯量跟随质量按同一比例缩放。
+# D430 噪声、缺测及延迟强度尚未标定，未在这里填入假定范围。
+
+[loss]
+mode = "trajectory_cost"
+navigation_mode = "forward_progress"
+# 本次三组对照中原导航代价更稳定；goal_distance 保留为显式实验选项。
+# 直接用地图与任务条件评价网络预测；旧专家对照使用 expert_imitation。
+
+[loss.supervision]
+position = 0.0
+velocity = 0.0
+acceleration = 0.0
+planning = 1.0
+score = 0.1
+# planning=1 表示直接使用下列分项加权和，避免重复乘权重。
+# 专家对照可恢复原模仿权重 position=1.0、velocity=0.5、acceleration=0.1。
+
+[loss.score_regression]
+mode = "log_smooth_l1"
+beta = 1.0
+# 仅评分标签使用 log1p；直接规划梯度仍使用完整物理代价。
+
+[loss.planning]
+collision = 10.0
+stopping = 0.0
+dynamics = 5.0
+smoothness = 0.1
+continuity = 0.1
+goal = 1.0
+speed = 0.05
+# 降低追赶期望速度的压力，允许为密集障碍减速；方向前进项仍保留。
+# stopping 评价末端名义制动延伸的净空，不增加网络输出时域或硬剔除候选。
+# 物理参数和场景资产仍由实际任务提供。
+# smoothness = mean_time(||jerk / jerk_scale_mps3||²)。
+# goal_distance：末端到真实目标的距离；速度参考从当前 v/a 出发并随目标距离制动。
+# local_reference：保留原直线局部落点作为消融，不改变其他物理损失。
+# 当前距离扣除已配置到达容差；制动加速度由既有动力学、质量/推力/重力推导。
+# expert_imitation：goal/speed 使用同一条有效专家前缀，缺标签时屏蔽这两项。

@@ -1,0 +1,28 @@
+# 用户确认的静态室内场景范围；数量与随机种子由生成命令显式提供。
+layout_strategy = "structured"
+[room]
+size_m = [50.0, 20.0, 8.0]
+
+[task_sampling]
+# 避障场景要求直达线侵犯机体包络外的安全余量；开放场景保留巡航/悬停任务。
+require_detour = true
+# 实际采集从地面升到起点，结束后竖直降落；两端通道须避开实体障碍。
+check_vertical_access = true
+
+[columns_and_boxes]
+count_range = [8, 24]
+column_radius_range_m = [0.2, 0.6]
+column_height_range_m = [1.0, 7.0]
+box_side_range_m = [0.5, 2.0]
+
+[walls_and_openings]
+count_range = [2, 5]
+thickness_m = 0.2
+opening_width_range_m = [2.0, 4.0]
+opening_height_range_m = [2.0, 4.0]
+
+[vertical_obstacles]
+count_range = [4, 10]
+width_range_m = [2.0, 6.0]
+thickness_range_m = [0.2, 0.5]
+height_range_m = [1.0, 5.0]

@@ -1,0 +1,32 @@
+{
+  "execution_interval_s": 1.0,
+  "prediction_horizon_s": 2.0,
+  "speeds_mps": [
+    0.5,
+    1.5,
+    2.5,
+    3.5
+  ],
+  "models": {
+    "score-23": {
+      "epoch": 23,
+      "checkpoint": "outputs/fixed-axis-expert/scoring/checkpoints/epoch-0023.pt",
+      "collection": "outputs/fixed-axis-expert/train/dataset/collection.toml",
+      "trajectory_epoch": 43
+    }
+  },
+  "maps": {
+    "29": {
+      "seed": 2046469688
+    },
+    "33": {
+      "seed": 2160449862
+    },
+    "36": {
+      "seed": 995195023
+    },
+    "44": {
+      "seed": 3768943605
+    }
+  }
+}

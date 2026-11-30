@@ -1,0 +1,19 @@
+{
+  "nominal_tile_size_m": 2.1399996280670166,
+  "actual_tile_size_m": [
+    2.127659574468085,
+    2.127659574468085
+  ],
+  "tile_count": [
+    47,
+    47
+  ],
+  "seed": 58,
+  "note": "Only the ground visual mesh/material changes; collision geometry is retained.",
+  "source_textures": [
+    "forest_floor",
+    "forest_ground_04",
+    "forest_ground_05",
+    "forest_ground_06"
+  ]
+}

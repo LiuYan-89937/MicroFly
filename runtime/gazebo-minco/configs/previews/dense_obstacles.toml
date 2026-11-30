@@ -1,0 +1,69 @@
+scene_settings = "configs/scenes.toml"
+experiment = "configs/high_speed_navigation.toml"
+vehicle = "assets/vehicle.json"
+seed = 42
+
+[planning]
+voxel_size_m = 0.25
+diagonal_neighbors = true
+chunk_voxels = 65536
+routes_per_scene = 3
+endpoint_layout = "opposite_sides"
+minimum_endpoint_distance_m = 0.0
+endpoint_slab_fraction = 0.1
+endpoint_height_fraction = [
+    0.25,
+    0.75,
+]
+maximum_pair_attempts = 100
+segment_check_step_m = 0.05
+
+[trajectory]
+enabled = true
+native_module = "microfly_gcopter_native"
+upstream_config = "third_party/gcopter/gcopter/config/global_planning.yaml"
+maximum_bodyrate_radps = 2.1
+drag_coefficients = [
+    0.0,
+    0.0,
+    0.0,
+]
+yaw_policy = "fixed_start_goal_heading"
+
+[[scenes]]
+id = "forest"
+label = "密集柱林"
+layers = [
+    { layout = "scatter", kind = "cylinder", count = 150, grounded = true },
+]
+
+[[scenes]]
+id = "warehouse"
+label = "错列箱阵"
+
+[[scenes.layers]]
+layout = "grid"
+kind = "box"
+count = 150
+grounded = true
+jitter_fraction = 0.2
+box_height_range_m = [
+    1.0,
+    7.0,
+]
+
+[[scenes]]
+id = "gates"
+label = "连续门洞与柱箱"
+layers = [
+    { layout = "gates", count = 4 },
+    { layout = "scatter", kind = "mixed", count = 134, grounded = true },
+]
+
+[[scenes]]
+id = "canopy"
+label = "悬空障碍与高低挡板"
+layers = [
+    { layout = "scatter", kind = "mixed", count = 140, grounded = false },
+    { layout = "baffles", count = 10 },
+]

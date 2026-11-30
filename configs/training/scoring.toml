@@ -1,0 +1,57 @@
+[sources]
+collection_config = "../../outputs/fixed-axis-expert/train/dataset/collection.toml"
+trajectory_checkpoint = "../../outputs/fixed-axis-expert/trajectory/checkpoints/epoch-0043.pt"
+
+[run]
+output = "../../outputs/fixed-axis-expert/scoring"
+
+[model]
+candidate_count = 2
+scoring = "detached_full_view_pairwise_preference_v1"
+
+[data]
+train_map_indices = []
+validation_map_indices = []
+
+[training]
+epochs = 100
+batch_size = 128
+device = "mps"
+cpu_threads = 8
+seed = 42
+checkpoint_every_updates = 100
+report_every_updates = 5
+retain_epoch_checkpoints = true
+evaluation_splits = []
+stage = "scoring"
+
+[optimizer]
+learning_rate = 0.0001
+weight_decay = 0.0001
+betas = [
+    0.9,
+    0.999,
+]
+eps = 1e-08
+max_grad_norm = 1.0
+
+[loss]
+score_weight = 0.2
+
+[execution]
+optimizer_implementation = "fused"
+autograd_multithreading = false
+
+[diagnostics]
+every_updates = 100
+
+[preview]
+refresh_seconds = 5
+bucket_updates = 5
+
+[trajectory]
+representation = "two_quintic_direct_body_boundaries_v1"
+fixed_duration_s = 2.0
+
+[trajectory.visual_preference]
+path_samples = 17

@@ -1,0 +1,7 @@
+# One visited state occupies one slot, including states with two expert futures.
+# One complete group has 40 observations.
+[training_mix]
+avoidance_observations_per_group = 20
+natural_recovery_observations_per_group = 8
+empty_straight_observations_per_group = 5
+visible_straight_observations_per_group = 7

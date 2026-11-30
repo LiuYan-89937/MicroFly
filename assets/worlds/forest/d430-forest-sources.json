@@ -1,0 +1,53 @@
+{
+  "bark_platanus": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/bark_platanus/bark_platanus_diff_1k.jpg",
+    "license": "CC0",
+    "provider": "Poly Haven"
+  },
+  "bark_willow": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/bark_willow/bark_willow_diff_1k.jpg",
+    "license": "CC0",
+    "provider": "Poly Haven"
+  },
+  "chinese_cedar_bark": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/chinese_cedar_bark/chinese_cedar_bark_diff_1k.jpg",
+    "license": "CC0",
+    "provider": "Poly Haven"
+  },
+  "forest_ground_04": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/forest_ground_04/forest_ground_04_diff_1k.jpg",
+    "license": "CC0",
+    "provider": "Poly Haven",
+    "dimensions_mm": [
+      3150.0000953674316,
+      3150.0000953674316
+    ]
+  },
+  "forest_ground_05": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/forest_ground_05/forest_ground_05_diff_1k.jpg",
+    "license": "CC0",
+    "provider": "Poly Haven",
+    "dimensions_mm": [
+      2000,
+      2000
+    ]
+  },
+  "forest_ground_06": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/forest_ground_06/forest_ground_06_diff_1k.jpg",
+    "license": "CC0",
+    "provider": "Poly Haven",
+    "dimensions_mm": [
+      2109.999895095825,
+      2109.999895095825
+    ]
+  },
+  "forest_floor": {
+    "url": "https://polyhaven.com/a/forest_floor",
+    "license": "CC0",
+    "provider": "Poly Haven",
+    "dimensions_mm": [
+      2139.9996280670166,
+      2139.9996280670166
+    ]
+  }
+}

@@ -1,0 +1,37 @@
+[run]
+poll_s = 5
+shutdown_timeout_s = 180
+maximum_map_recoveries = 3
+
+[sampling]
+templates = [
+    "recursive-paired-spread.toml",
+    "recursive-paired-mixed.toml",
+    "recursive-paired-dense.toml",
+]
+roots_per_map = 4
+workers = 8
+maps_in_flight = 2
+
+[sampling.category_fractions]
+avoid = 0.75
+visible_straight = 0.2
+empty_straight = 0.05
+
+[labels]
+duration_s = 2.0
+execution_prefix_s = 0.2
+
+[rendering]
+workers = 8
+max_initializing = 1
+overlap_cache = false
+
+[cache]
+cpu_threads = 8
+cache_device = "cpu"
+cache_loader_workers = 2
+cache_route_batch_size = 32
+cache_chunk_frames = 32
+cache_checkpoint_every_chunks = 100
+cache_report_every_chunks = 10

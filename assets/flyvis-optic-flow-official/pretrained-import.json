@@ -1,0 +1,113 @@
+{
+  "asset": "assets/flyvis-optic-flow-official/connectome-optic-flow.pt",
+  "nodes": 45669,
+  "edges": 1513231,
+  "strength_parameters": 604,
+  "bias_parameters": 65,
+  "time_constant_parameters": 65,
+  "min_time_constant_s": 0.01943179965019226,
+  "max_time_constant_s": 0.3162950873374939,
+  "source": {
+    "initialization": "official_optic_flow_checkpoint",
+    "source": "https://github.com/TuragaLab/flyvis",
+    "package_version": "1.2.1.dev3+g0a69fa2fc",
+    "checkpoint": "assets/flyvis-optic-flow-official/results/flow/0000/000/best_chkpt",
+    "checkpoint_file": {
+      "size_bytes": 49378,
+      "mtime_ns": 1793797210493240175
+    },
+    "metadata": "assets/flyvis-optic-flow-official/results/flow/0000/000/_meta.yaml",
+    "metadata_file": {
+      "size_bytes": 2222,
+      "mtime_ns": 1793797210491113670
+    },
+    "reference_graph": "assets/connectome.pt",
+    "network_config": {
+      "connectome": {
+        "type": "ConnectomeFromAvgFilters",
+        "file": "fib25-fib19_v2.2.json",
+        "extent": 15,
+        "n_syn_fill": 1
+      },
+      "dynamics": {
+        "type": "PPNeuronIGRSynapses",
+        "activation": {
+          "type": "relu"
+        }
+      },
+      "node_config": {
+        "bias": {
+          "type": "RestingPotential",
+          "groupby": [
+            "type"
+          ],
+          "initial_dist": "Normal",
+          "mode": "sample",
+          "requires_grad": true,
+          "mean": 0.5,
+          "std": 0.05,
+          "penalize": {
+            "activity": true
+          },
+          "seed": 0
+        },
+        "time_const": {
+          "type": "TimeConstant",
+          "groupby": [
+            "type"
+          ],
+          "initial_dist": "Value",
+          "value": 0.05,
+          "requires_grad": true
+        }
+      },
+      "edge_config": {
+        "sign": {
+          "type": "SynapseSign",
+          "initial_dist": "Value",
+          "requires_grad": false,
+          "groupby": [
+            "source_type",
+            "target_type"
+          ]
+        },
+        "syn_count": {
+          "type": "SynapseCount",
+          "initial_dist": "Lognormal",
+          "mode": "mean",
+          "requires_grad": false,
+          "std": 1.0,
+          "groupby": [
+            "source_type",
+            "target_type",
+            "du",
+            "dv"
+          ]
+        },
+        "syn_strength": {
+          "type": "SynapseCountScaling",
+          "initial_dist": "Value",
+          "requires_grad": true,
+          "scale": 0.01,
+          "clamp": "non_negative",
+          "groupby": [
+            "source_type",
+            "target_type"
+          ]
+        }
+      }
+    },
+    "graph_identity_verified": true,
+    "mapping": "official semantic parameter table and explicit edge/type indices",
+    "optical_flow_decoder_imported": false,
+    "forward_executed": false,
+    "installation": {
+      "url": "https://github.com/TuragaLab/flyvis.git",
+      "vcs_info": {
+        "vcs": "git",
+        "commit_id": "0a69fa2fc8e1bfe1d837d722c252ab5f5d6fcbfa",
+        "requested_revision": "0a69fa2fc8e1bfe1d837d722c252ab5f5d6fcbfa"
+      }
+    }
+  }
+}

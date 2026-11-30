@@ -4,7 +4,7 @@ import json
 import os
 from pathlib import Path
 import sys
-from .configuration import DEFAULT_PROFILE, ROOT, host_environment, read_profile, runtime_arguments
+from .configuration import DEFAULT_PROFILE, ROOT, handoff_arguments, host_environment, read_profile, runtime_arguments
 
 
 def main():
@@ -15,6 +15,8 @@ def main():
     parser.add_argument("--sitl-instance", type=int, choices=range(10))
     parser.add_argument("--print-command", action="store_true",
                         help="Resolve the recorded inputs and print the command without launching")
+    parser.add_argument('--record-policy-depth', action='store_true',
+                        help='Preserve takeoff and navigation depth frames for replay')
     args = parser.parse_args()
 
     profile = read_profile(args.profile)
@@ -33,8 +35,10 @@ def main():
         "--checkpoint", str((ROOT / policy["checkpoint"]).resolve(strict=True)),
         "--training-collection", collection, "--horizontal-only", "--localization", "external_vision",
         "--sitl-instance", str(instance), "--map-contact", "shadow",
-        "--control-attitude-config", collection, *runtime_arguments(sim),
+        "--control-attitude-config", collection, *runtime_arguments(sim), *handoff_arguments(sim),
     ]
+    if args.record_policy_depth:
+        command.append('--record-policy-depth')
     environment = host_environment(sim)
     if args.print_command:
         print(json.dumps(command, ensure_ascii=False, indent=2))

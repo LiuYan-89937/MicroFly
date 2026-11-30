@@ -69,7 +69,7 @@ class ObstacleClearance:
         return nearest, distance - self.radius
 
 
-def fly(folder,policy,sim,vins,control,config,scene,rig,instance,attitude,*,integrated_cross=None):
+def fly(folder,policy,sim,vins,control,config,scene,rig,instance,attitude,*,integrated_cross=None,depth_handoff=None):
     capture = None
     if 'dagger' in config:
         from tools.expert_posttraining.rolling_dagger.capture import Capture
@@ -88,13 +88,18 @@ def fly(folder,policy,sim,vins,control,config,scene,rig,instance,attitude,*,inte
     schedule=ExposureSchedule(virtual_start,visual_dt,plan_dt,sim_step/2)
     guidance=RollingGuidance(start,direction,speed,ramp,t0,attitude,config.get('cruise_altitude_reference_m'),delay)
     frame_id=0;last_exposure=config.get('last_takeoff_depth_ns',-1);pending=None;reference_id=0;plan_count=0;accepted=0;skipped=0;previous_truth=None;previous_cmd=None;status='running';details={};last_report=-10;listeners=[]
+    last_activation = None
     def read_flags(logname):
         file=stack.enter_context((folder/logname).open('w'))
         listeners.append(subprocess.Popen([str(Path(rig['px4_binary']).with_name('px4-listener')),'--instance',str(instance),'estimator_status_flags','1'],stdout=file,stderr=subprocess.STDOUT))
-    def predict(observation,state,depth,cross_inputs):
+    def predict(observation,state,depth,cross_inputs,earliest_handoff,trigger,review):
         override = ({'cross_track_m': cross_inputs['cross_track_input_m']}
                     if config.get('cross_track_source') == 'integrated-velocity' else {})
+        if review is not None:
+            override.update(early_review=review, handoff_s=earliest_handoff)
         ref,info=policy.infer(observation,state,depth_frame=depth,**override)
+        if trigger is not None:
+            info['handoff_trigger']=trigger
         info.update(cross_inputs)
         info['model_ready_sim']=clock(vins)
         return ref,info
@@ -121,6 +126,7 @@ def fly(folder,policy,sim,vins,control,config,scene,rig,instance,attitude,*,inte
                 last_exposure,message,*truth=image;stamp=last_exposure/1e9
                 process,do_plan=schedule.observe(stamp) if stamp>=t0-sim_step else (False,False)
                 if process:
+                    inspect_depth = depth_handoff is not None and stamp >= virtual_start and pending is None
                     if do_plan and pending is not None:skipped+=1;do_plan=False
                     received=clock(vins);began=time.perf_counter()
                     try:
@@ -130,7 +136,14 @@ def fly(folder,policy,sim,vins,control,config,scene,rig,instance,attitude,*,inte
                             raise
                         capture.counts['unpaired_decisions'] += 1
                         snapshot=None;do_plan=False
-                    visual,measured,depth=policy.observe(message,stamp,do_plan);perception_ms=(time.perf_counter()-began)*1000
+                    visual,measured,depth=policy.observe(message,stamp,do_plan or inspect_depth)
+                    trigger=review=None
+                    if inspect_depth:
+                        trigger,review=depth_handoff.request(snapshot,depth,guidance.reference,last_activation,
+                                                             max(received,stamp)+guidance.latency)
+                    if depth_handoff is not None:
+                        do_plan=trigger is not None
+                    perception_ms=(time.perf_counter()-began)*1000
                     if snapshot is None:
                         frame_id += 1
                         continue
@@ -147,7 +160,9 @@ def fly(folder,policy,sim,vins,control,config,scene,rig,instance,attitude,*,inte
                         plan_count+=1
                         requested=received if board_trace or config.get('delay_origin')=='request' else clock(vins)
                         visited = (snapshot, truth[0], visual, depth, requested, plan_count) if capture else None
-                        pending=(plan_count,stamp,requested,perception_ms,pool.submit(predict,visual,snapshot,depth,cross_inputs),visited)
+                        future=pool.submit(predict,visual,snapshot,depth,cross_inputs,
+                                           max(stamp,requested)+guidance.latency,trigger,review)
+                        pending=(plan_count,stamp,requested,perception_ms,future,visited)
                     if record_depth:
                         observation.update(frame=frame_id,received=received,depth_offset=depth_stream.tell(),
                                            world_from_body=snapshot.world_from_body.tolist())
@@ -178,14 +193,21 @@ def fly(folder,policy,sim,vins,control,config,scene,rig,instance,attitude,*,inte
                         now=clock(vins)
                         last_wall_clock=time.monotonic()
                         detail['command_source']=capture.source
-                    active=guidance.activate(reference,now);reference_id=number;accepted+=1;pending=None;switched=True
-                    if guidance.height is not None:
+                    pending=None
+                    switched = detail.get('early_replacement_available', True)
+                    if switched:
+                        previous_reference_id = reference_id
+                        active=guidance.activate(reference,now)
+                        reference_id=number;accepted+=1;last_activation=now
+                    if depth_handoff is not None:
+                        detail.update(applied_to_control=switched, active_reference_id=reference_id)
+                    if switched and guidance.height is not None:
                         count=len(detail['paths'][detail['selected']])
                         sample_times=active.start.time_s+np.linspace(0.,active.duration,count)
                         detail['commanded_path']=active.positions(sample_times).tolist()
                     if board_trace:
                         detail.update(board_sample=(number-1)%len(board_trace),board_target_ms=target_delay_ms)
-                    write_row(plans,dict(id=number,exposure=stamp,requested=requested,visual_ms=visual_ms,origin=active.start.position_world.tolist(),**detail))
+                    write_row(plans,dict(id=number,exposure=stamp,requested=requested,visual_ms=visual_ms,origin=reference.start.position_world.tolist(),**detail))
             if now>=next_command or switched:
                 reference=guidance.reference
                 if capture and reference is not None and now>=reference.start.time_s+reference.duration:
@@ -195,7 +217,8 @@ def fly(folder,policy,sim,vins,control,config,scene,rig,instance,attitude,*,inte
                     p,v,a,yaw,yaw_rate=guidance.sample(now)
                 control.setpoint(p,v,a,yaw,yaw_rate=yaw_rate);applied=clock(vins)
                 if switched:
-                    write_row(accepts,dict(id=reference_id,exposure=stamp,requested=requested,applied=applied,latency_ms=(applied-stamp)*1000,old_reference=reference_id-1))
+                    reason = {'trigger':detail['handoff_trigger']} if depth_handoff is not None else {}
+                    write_row(accepts,dict(id=reference_id,exposure=stamp,requested=requested,applied=applied,latency_ms=(applied-stamp)*1000,old_reference=previous_reference_id,**reason))
                 if now>=next_command:next_command=next_tick(now,t0,dt)
                 truth_t,truth_p,truth_v=sim.link.truth_state();xy=(truth_p[:2]-origin[:2])@basis
                 nearest,gap=clearance.nearest(truth_p)

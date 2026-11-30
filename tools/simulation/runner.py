@@ -199,6 +199,9 @@ def main():
     parser.add_argument('--prediction-delay-ms', type=float, help='Minimum simulated time from prediction request to handoff')
     parser.add_argument('--reverse-risk-selection', action='store_true',
                         help='Choose the other candidate at each evaluation handoff')
+    parser.add_argument('--depth-handoff', nargs=4, type=float,
+                        metavar=('EXECUTION_S', 'POSITION_WEIGHT', 'DIRECTION_WEIGHT', 'OVERLAP_S'),
+                        help='Use current-frame early replacement with the registered handoff settings')
     parser.add_argument('--map-contact', choices=('shadow', 'replace'),
                         help='Audit both candidate clearances, optionally replacing a unique colliding choice.')
     episodes = parser.add_mutually_exclusive_group(required=True)
@@ -209,6 +212,16 @@ def main():
     parser.add_argument('--temporary-px4-log', action='store_true', help='Keep SITL ULog in the temporary PX4 work directory for this run')
     parser.add_argument('--shared-world', type=Path, help='Gazebo forest managed by the multi-aircraft collection coordinator')
     args=parser.parse_args()
+    handoff_cost = None
+    if args.depth_handoff is not None:
+        execution_s, position_weight, direction_weight, overlap_s = args.depth_handoff
+        if not math.isfinite(execution_s) or execution_s <= 0:
+            parser.error('The nominal execution interval must be positive and finite.')
+        if (not args.evaluation_episode or not args.horizontal_only or
+                args.reverse_risk_selection or args.map_contact == 'replace'):
+            parser.error('Depth-triggered handoff uses a level checkpoint evaluation and fixed request delay.')
+        from tools.simulation.handoff_selection import HandoffCost
+        handoff_cost = HandoffCost(position_weight, direction_weight, overlap_s)
     if args.gps_horizontal_baro and args.localization != 'gps':
         parser.error('--gps-horizontal-baro requires GPS localization.')
     if (args.localization == 'optical_flow') != (args.flow_plugin is not None):
@@ -270,6 +283,8 @@ def main():
     if entry['split'] != ('dagger_train' if args.training_episode else 'evaluation'):
         raise ValueError('The episode split does not match the requested rollout.')
     speed, frequency, seed = entry['speed_mps'], entry['frequency_hz'], entry['noise_seed']
+    if handoff_cost is not None:
+        frequency = 1. / execution_s
     case=entry['case'];params=case['map_parameters']
     direction=np.r_[np.asarray(params['basis'])[:,0],0.]; yaw=math.atan2(direction[1],direction[0]); radius=params['body_radius_m']
     origin=np.r_[params['start_xy_world_m'],case['start'][2]];goal=np.r_[params['finish_xy_world_m'],origin[2]]
@@ -349,6 +364,19 @@ def main():
         if args.map_contact == 'replace':
             options['selection'] = 'map_replace_only_unique_collision'
     options['control_attitude'] = attitude
+    depth_handoff = None
+    if handoff_cost is not None:
+        from dataclasses import asdict
+        from tools.simulation.depth_handoff import DepthHandoff
+        if policy.selection_policy != 'maximum_relative_preference' or execution_s + cfg.sample_period_s + delay_ms/1000 >= policy.horizon:
+            parser.error('Use a visual-preference model with enough horizon for a fresh exposure at the nominal handoff.')
+        settings = dict(body_radius_m=radius, margin_m=data['dataset']['minimum_body_clearance_m'],
+                        command_period_s=period, execution_s=execution_s)
+        depth_handoff = DepthHandoff(native_camera, decoder.rows, decoder.columns, norm_eps=cfg.norm_eps,
+                                     cost=handoff_cost, **settings)
+        options['depth_early_handoff'] = settings
+        options['handoff_cost'] = asdict(handoff_cost)
+        options['selection'] = 'visual_preference_with_handoff_cost_on_early_replacement_only'
     if episode:
         options.update(record_training_inputs=bool(args.training_episode and not args.rolling_dagger),episode=str(episode.resolve()),
                        split=entry['split'],noise_seed=seed,cadence_anchor_mps=entry['cadence_anchor_mps'])
@@ -374,11 +402,12 @@ def main():
             log_root.mkdir()
             (Path(tmp) / 'log').symlink_to(log_root, target_is_directory=True)
         engine=dict(output=str(folder),simulation=dict(world_name=scene['world'],headless_rendering=True,px4_instance=instance),resources=sim['resource_paths'],gazebo_command=[sim['gazebo']],px4_autostart=4002,px4_binary=sim['px4_binary'],px4_romfs=str(romfs/'etc'),px4_work_directory=tmp, endpoint=f'udpin:127.0.0.1:{14540+instance}',transport_module='gz.transport13',messages_module='gz.msgs10',body_frame='base_link',source_system=sim['source_system'],target_system=instance+1,heartbeat_period_s=sim['heartbeat_period_s'],timeout_s=sim['sensor_timeout_s'],startup_timeout_s=sim['startup_timeout_s'],environment=environment)
-        if args.record_policy_depth or args.rolling_dagger:
-            # Full reviewed depth is streamed to disk. Retain only the online input history in RAM.
+        # A depth-triggered decision uses the same exposure-time state and sensor noise with or without a recording.
+        exposure_aligned = args.record_policy_depth or depth_handoff is not None
+        if exposure_aligned or args.rolling_dagger:
             engine['sensor_buffer_s'] = max(data['dataset']['history_s'], cfg.sample_period_s)
-        if args.record_policy_depth and not args.rolling_dagger:
-            # PX4FlightLink and VINS already own the motion streams; this logger only reads the camera.
+        if exposure_aligned and not args.rolling_dagger:
+            # PX4FlightLink and VINS own the motion streams. The sensor buffer supplies depth.
             engine['sensor_subscriptions'] = ('depth', 'camera_info')
         processes = Processes(environment=environment, poll_s=period, stop_timeout_s=stop_timeout)
         vins = simulation = velocity_integral = None
@@ -396,7 +425,7 @@ def main():
                 time.sleep(period)
             simulation.begin(scene,task,folder,yaw,radius)
             exposure_telemetry=None
-            if args.record_policy_depth:
+            if exposure_aligned:
                 from tools.simulation.exposure_telemetry import ExposureTelemetry
                 exposure_telemetry=ExposureTelemetry(simulation.link,engine['sensor_buffer_s']+template['maximum_observation_lag_s'])
             runtime_type = VinsModelRuntime
@@ -411,9 +440,10 @@ def main():
                 from tools.simulation.exposure_telemetry import HorizontalVelocityIntegral
                 velocity_integral=HorizontalVelocityIntegral(simulation.link)
             hover=dict(template['vins']['plan']['hover']);hover.pop('flight',None); hover['height_above_launch_m']=origin[2]-radius
-            if args.record_policy_depth:
+            if exposure_aligned:
                 from tools.simulation.takeoff_depth import TakeoffDepth
-                with TakeoffDepth(folder, simulation.live, policy, cfg.sample_period_s,
+                depth_folder = folder if args.record_policy_depth else None
+                with TakeoffDepth(depth_folder, simulation.live, policy, cfg.sample_period_s,
                                   vins.clock.now_ns()) as recording:
                     takeoff = vins.takeoff(hover)
                 options['last_takeoff_depth_ns'] = recording.last_stamp_ns
@@ -429,7 +459,7 @@ def main():
                 left_ne = (control.local_from_world @ left_world)[:2]
                 integrated_cross = velocity_integral.lateral_from_launch(takeoff['local_launch_time_boot_ms'], left_ne)
             simulation.live.check_camera(native_camera)
-            phase('Starting moving warmup and closed-loop flight');execute(folder,policy,simulation,vins,control,options,scene,sim,instance,attitude,integrated_cross=integrated_cross)
+            phase('Starting moving warmup and closed-loop flight');execute(folder,policy,simulation,vins,control,options,scene,sim,instance,attitude,integrated_cross=integrated_cross,depth_handoff=depth_handoff)
         finally:
             with ExitStack() as cleanup:
                 if args.rolling_dagger:

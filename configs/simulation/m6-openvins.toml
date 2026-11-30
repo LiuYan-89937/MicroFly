@@ -11,3 +11,10 @@ odometry_template = "configs/simulation/openvins"
 odometry_image = "microfly-openvins-replay:2.7"
 prediction_delay_ms = 15.0
 sitl_instance = 5
+
+# At every speed, run the current trajectory for 1 s unless current depth triggers an earlier handoff.
+[simulation.depth_handoff]
+execution_s = 1.0
+position_weight = 1.0
+direction_weight = 1.0
+overlap_s = 1.0

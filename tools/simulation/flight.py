@@ -10,7 +10,7 @@ from microfly_fixed_axis import FixedWorldAxis
 from tools.local_scenario_expert.prefix_rendering import encode_depth, read_depth
 from tools.local_scenario_expert.workflow import paired_components
 from tools.simulation.policy_inputs import candidate_scores, exposure_execution_inputs
-from tools.simulation.guidance import reference_for_curve, select_reference
+from tools.simulation.guidance import reference_for_curve
 from tools.teacher_training.config import configure_training_model
 
 
@@ -24,22 +24,28 @@ def measured_depth(decoder, disturbance, encoding, message, stamp):
     return read_depth(encode_depth(noisy, encoding), encoding)
 
 
-def forecast_reference(prediction, state, began, *, reverse_risk=False, map_contact=None):
+def forecast_reference(prediction, state, began, *, reverse_risk=False, map_contact=None,
+                       early_review=None, handoff_s=None, speed_mps=None, samples=None):
     diagnostic = {}
+    preferred, _ = prediction.preferred_indices()
+    index = int(preferred.item())
     if reverse_risk:
         if prediction.horizon_s.shape != (2,):
             raise ValueError('The inverse-risk ablation requires two candidates.')
-        preferred, _ = prediction.preferred_indices()
-        index = 1 - int(preferred.item())
-        reference = reference_for_curve(prediction.select(index), state)
+        index = 1 - index
     elif map_contact is not None:
-        preferred, _ = prediction.preferred_indices()
         query_start = time.perf_counter()
-        index, diagnostic = map_contact.choose(prediction, state, int(preferred.item()))
+        index, diagnostic = map_contact.choose(prediction, state, index)
         diagnostic['map_query_ms'] = (time.perf_counter() - query_start) * 1000
-        reference = reference_for_curve(prediction.select(index), state)
+    if early_review is not None:
+        references = [reference_for_curve(prediction.select(i), state)
+                      for i in range(len(prediction.preference_logits))]
+        index, observed = early_review.select(references, prediction.preference_logits.numpy(), handoff_s,
+                                              speed_mps, samples)
+        reference = references[index]
+        diagnostic.update(observed)
     else:
-        index, reference, _ = select_reference(prediction, state)
+        reference = reference_for_curve(prediction.select(index), state)
     if hasattr(prediction, 'segment_clearance_m'):
         diagnostic['segment_clearance_m'] = prediction.segment_clearance_m.tolist()
     paths = getattr(prediction, 'execution_curves', prediction).sample_uniform(31).position.numpy() @ state.world_from_body.T + state.position_world
@@ -81,7 +87,7 @@ class Policy:
         return visual,float(np.mean(measured>0)),measured
 
     @torch.inference_mode()
-    def infer(self,visual,state,*,depth_frame=None,cross_track_m=None):
+    def infer(self,visual,state,*,depth_frame=None,cross_track_m=None,handoff_s=None,early_review=None):
         began=time.perf_counter();rot=state.world_from_body;r=row(rot)
         cond=self.axis.at(row(state.position_world),r)
         if cross_track_m is not None:
@@ -89,7 +95,9 @@ class Policy:
         offset = None if self.height_world_m is None else self.height_world_m - state.position_world[2]
         cond.update(exposure_execution_inputs(self.model, depth_frame, offset))
         pred=self.model.forward_cached(*visual,velocity_body_mps=row(rot.T@state.velocity_world),acceleration_body_mps2=row(rot.T@state.acceleration_world),desired_speed_mps=row([self.speed]),world_from_body=r,**cond).select(0)
-        return forecast_reference(pred,state,began,reverse_risk=self.reverse_risk,map_contact=self.map_contact)
+        return forecast_reference(pred,state,began,reverse_risk=self.reverse_risk,
+                                  map_contact=self.map_contact,early_review=early_review,
+                                  handoff_s=handoff_s,speed_mps=self.speed,samples=self.model.samples)
 
 
 def execute(*args,**kwargs):

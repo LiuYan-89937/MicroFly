@@ -13,6 +13,16 @@ def read_profile(path=DEFAULT_PROFILE):
     return tomllib.loads(Path(path).read_text())
 
 
+def handoff_arguments(simulation):
+    policy = simulation.get("depth_handoff")
+    if policy is None:
+        policy = read_profile()["simulation"]["depth_handoff"]
+    return [
+        "--depth-handoff", str(policy["execution_s"]), str(policy["position_weight"]),
+        str(policy["direction_weight"]), str(policy["overlap_s"]),
+    ]
+
+
 def runtime_arguments(settings):
     return [
         "--vins-runtime-template", str((ROOT / settings["odometry_template"]).resolve(strict=True)),

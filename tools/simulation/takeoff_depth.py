@@ -1,5 +1,6 @@
-"""Capture the takeoff camera at the policy cadence without advancing the navigation model."""
+"""Advance the takeoff depth sensor at the policy cadence, optionally recording its frames."""
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import ExitStack
 import json
 from threading import Event
 
@@ -35,8 +36,10 @@ class TakeoffDepth:
             images = live.buffers['depth']
             return self.stop.is_set() or (images and next(reversed(images)) >= next_ns)
 
-        with (self.folder / 'takeoff-depth.npyseq').open('wb') as stream, (
-                self.folder / 'takeoff-depth.jsonl').open('w') as index:
+        with ExitStack() as files:
+            if self.folder is not None:
+                stream = files.enter_context((self.folder / 'takeoff-depth.npyseq').open('wb'))
+                index = files.enter_context((self.folder / 'takeoff-depth.jsonl').open('w'))
             while not self.stop.is_set():
                 with live.condition:
                     live.condition.wait_for(ready)
@@ -48,8 +51,9 @@ class TakeoffDepth:
                 stamp = stamp_ns / 1e9
                 depth = measured_depth(self.policy.decoder, self.policy.disturbance,
                                        self.policy.encoding, message, stamp)
-                offset = stream.tell()
-                np.save(stream, depth, allow_pickle=False)
-                index.write(json.dumps(dict(t=stamp, depth_offset=offset)) + '\n')
+                if self.folder is not None:
+                    offset = stream.tell()
+                    np.save(stream, depth, allow_pickle=False)
+                    index.write(json.dumps(dict(t=stamp, depth_offset=offset)) + '\n')
                 self.last_stamp_ns = stamp_ns
                 next_ns = self.start_ns + ((stamp_ns-self.start_ns)//self.period_ns+1)*self.period_ns
